@@ -1,0 +1,56 @@
+OPIKPUN STUDIO (beta) — bikin video dari resep ini lewat tampilan seperti editor film, tanpa mengetik perintah
+
+Folder OpikPun-Studio ini membaca resep di folder induknya (2-drama, 3-dracin, 6-ugc, 8-ugc-nara, skills/).
+Jangan memindahkan folder ini keluar dari folder paket.
+
+Resep yang sudah bisa dibuat lewat Studio:
+  Drama, Dracin, UGC (ulasan produk), UGC Nara (model kamu pakai bajumu, beberapa video sekaligus)
+  Resep lain (Komika, Joget, Lipsync, Sejarah) tetap dipakai lewat agen AI seperti biasa (lihat BACA-DULU.txt).
+
+YANG DIBUTUHKAN
+  - Laptop/PC Mac atau Linux (Windows: belum diuji). Python 3.10 ke atas, ffmpeg.
+    Mac: brew install python@3.12
+         brew tap homebrew-ffmpeg/ffmpeg && brew install homebrew-ffmpeg/ffmpeg/ffmpeg
+         (ffmpeg Homebrew biasa tidak bisa menulis subtitle; Studio memeriksanya di layar Persiapan)
+  - Codex CLI yang sudah masuk dengan akun ChatGPT untuk naskah, gambar, dan revisi.
+  - Akun vast.ai dengan saldo — studio GPU yang disewa per jam HANYA saat syuting, lalu dimatikan otomatis.
+  - Kunci ElevenLabs — suara dialog dan musik.
+
+CARA MULAI
+  Mac:   klik dua kali Mulai-OpikPun.command  (atau di Terminal: cd ke folder ini, lalu python3 opikpun.py)
+  Linux: python3 opikpun.py
+  Browser terbuka sendiri. Kalau tidak, salin alamat yang tercetak di Terminal. Biarkan jendela Terminal terbuka.
+
+  1. Layar Persiapan (sekali saja): tekan "Pasang otomatis", masuk ke Codex, isi kunci vast.ai dan ElevenLabs.
+  2. Pilih resep, isi idenya (UGC/Nara: unggah foto produk/wajah/baju).
+  3. Ikuti tombol kuning tiap langkah: Cerita -> Suara/Musik -> Gambar -> Persiapan syuting -> Syuting -> Sunting & simpan.
+     Semua langkah sebelum Syuting dikerjakan di laptop (gratis, kecuali kredit ElevenLabs dan jatah langganan gambarmu).
+     Sebelum menyewa GPU, Studio menampilkan harga dan meminta izin.
+  4. Video jadi ada di folder ~/OpikPun/<nama proyek>/final/.
+
+PENTING
+  - Selama syuting, biarkan laptop menyala dan layarnya terbuka.
+  - Pod GPU selalu dihapus otomatis sesudah syuting. Kalau aplikasi tertutup di tengah jalan, penjaga di pod menghapusnya
+    sendiri sesudah 60 menit tanpa kerja. Kamu juga bisa memeriksa di cloud.vast.ai (Instances).
+  - Studio menambah blok "Host pod" di ~/.ssh/config setiap kali menyewa.
+  - Saat mengunggah, beri label konten AI.
+
+MODE DEBUG
+  1. Setelah tugas selesai dan GPU mati, tutup Studio lama dengan Ctrl+C di terminal.
+  2. Klik dua kali Mulai-Debug.bat di Windows, atau jalankan python3 opikpun.py --debug.
+     Gunakan tab yang baru dibuka. Peluncur memeriksa versi Python dan sintaks berkas utama.
+     Untuk memeriksa saja tanpa membuka Studio, jalankan .\Mulai-Debug.bat --cek di PowerShell.
+     Saat memasang model, lihat PANTAU GPU di terminal. AKTIF berarti proses masih ada.
+     Disk terpakai adalah total ruang yang dipakai di pod, bukan persentase unduhan.
+     "Tanpa perubahan" menghitung waktu sejak baris terakhir log atau pemakaian disk
+     berubah cukup besar. Angka ini bisa naik saat proses masih bekerja.
+     Jika gagal, cari GALAT dan periksa status penghapusan pod pada baris UANG.
+  3. Buka log.txt di folder OpikPun-Studio. Cari MULAI DEBUG terakhir dan waktu error.
+     Log mencatat waktu, ID proses, thread, tahap, kegagalan alat, traceback Python,
+     dan error JavaScript yang tidak tertangani selama browser terhubung ke server.
+     Saat ukuran mencapai sekitar 5 MB, log sebelumnya tersimpan sebagai log.txt.1.
+  4. Periksa data pribadi dan rahasia sebelum membagikan log ke AI. Penyaringan otomatis
+     bisa melewatkan informasi sensitif. Sertakan langkah pemicu dan hasil yang diharapkan.
+     Studio tidak otomatis mengirim log ke AI.
+  5. Untuk kembali ke mode biasa, tutup Studio dan buka lewat peluncur biasa.
+     Log lama tetap tersimpan dan bisa dihapus setelah Studio ditutup.

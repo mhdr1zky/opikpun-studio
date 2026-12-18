@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+log.txt
+*.log
+.studio-cli/
+.env
+*.key

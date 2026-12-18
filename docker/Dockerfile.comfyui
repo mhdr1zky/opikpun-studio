@@ -1,0 +1,27 @@
+FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    COMFY_DIR=/workspace/ComfyUI
+
+# Sistem dasar, SSH (wajib untuk Vast.ai), ffmpeg, dan aria2
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git curl wget aria2 ffmpeg openssh-server ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /var/run/sshd /workspace
+
+# Pasang ComfyUI + custom nodes umum agar tidak perlu install ulang tiap sewa pod
+WORKDIR /workspace
+RUN git clone --depth 1 https://github.com/comfyanonymous/ComfyUI.git ${COMFY_DIR} \
+    && pip install --no-cache-dir -r ${COMFY_DIR}/requirements.txt
+
+WORKDIR ${COMFY_DIR}/custom_nodes
+RUN git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git \
+    && pip install --no-cache-dir -r ComfyUI-VideoHelperSuite/requirements.txt \
+    && git clone --depth 1 https://github.com/Fannovel16/ComfyUI-Frame-Interpolation.git \
+    && pip install --no-cache-dir -r ComfyUI-Frame-Interpolation/requirements.txt || true
+
+WORKDIR ${COMFY_DIR}
+EXPOSE 22 18188
+
+CMD ["python3", "main.py", "--listen", "0.0.0.0", "--port", "18188"]
